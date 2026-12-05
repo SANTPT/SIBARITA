@@ -92,7 +92,7 @@ body {
 }
 
 .mantel--arriba {
-  min-height: 11rem;
+  min-height: 9rem;
   display: grid;
   place-items: center;
   padding: 2rem 1rem;
@@ -233,7 +233,7 @@ body {
   display: flex;
   align-items: last baseline;
   gap: 0.6em;
-  font: 400 clamp(1.3rem, 5vw, 1.7rem)/1.6 "Cizgili", cursive;
+  font: 400 clamp(1.3rem, 5vw, 1.7rem)/1.6 "Cizgili", "Playwrite ES", "Comfortaa", cursive;
   color: var(--tinta-fuerte);
   background: linear-gradient(to bottom,
       transparent 0.323em, var(--r) 0.323em, var(--r) calc(0.323em + 1px),

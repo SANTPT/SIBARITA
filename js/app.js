@@ -21,7 +21,7 @@
   }
 
   function formatearPrecio(precio) {
-    return precio.toFixed(2).replace(".", ",");   // sin €, como en el diseño
+    return precio.toFixed(2).replace(".", ",") + " €";
   }
 
   /* ---------- Cabecera y pie ---------- */
@@ -62,7 +62,9 @@
 
     var precio = "";
     if (typeof item.precio === "number") precio = formatearPrecio(item.precio);
-    else if (item.precioTexto) precio = item.precioTexto;
+    else if (item.precioTexto) {
+      precio = item.precioTexto.indexOf("€") === -1 ? item.precioTexto + " €" : item.precioTexto;
+    }
     linea.appendChild(crear("span", "plato__precio", precio));
     plato.appendChild(linea);
 
