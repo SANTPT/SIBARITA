@@ -88,7 +88,7 @@ body {
 
 /* ---------- Mantel de cuadros (arriba y abajo) ---------- */
 .mantel {
-  background: var(--crema) url("../assets/vichy.svg") center / cover no-repeat;
+  background: var(--crema) url("../assets/mantel.webp") center / cover no-repeat;
 }
 
 .mantel--arriba {
@@ -102,27 +102,20 @@ body {
   height: 8rem;
 }
 
-.etiqueta-marca {
-  background: var(--papel);
-  padding: 0.6rem 2.2rem 0.9rem;
-  border-radius: 0.4rem;
-  text-align: center;
-  box-shadow: 0 0.3rem 1.2rem rgba(120, 72, 20, 0.18);
-  transform: rotate(-1.5deg);
-}
-
+/* Logo en imagen. El <h1> se conserva (con alt="Sibarita") para que
+   buscadores y lectores de pantalla sigan leyendo el nombre del local. */
 .marca {
   margin: 0;
-  font: 700 clamp(2.4rem, 8vw, 3.2rem)/1.1 "Comfortaa", system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  -webkit-text-stroke: 0.15em currentColor;
-  color: var(--naranja);
+  line-height: 0;
 }
 
-.lema {
-  margin: 0.2rem 0 0;
-  font-size: 0.85rem;
-  color: var(--tinta-suave);
+.marca__logo {
+  display: block;
+  /* halo blanco suave: separa el logo de los cuadros del mantel */
+  filter: drop-shadow(0 0 0.6rem rgba(255, 255, 255, 0.9));
+  width: min(26rem, 72vw);
+  height: auto;
+  margin: 0 auto;
 }
 
 /* ---------- Navegación de secciones ----------
@@ -196,17 +189,6 @@ body {
   padding: 1.5rem 1rem 3rem;
 }
 
-.aviso {
-  margin: 0 0 0.5rem;
-  font-size: 0.8rem;
-  color: var(--tinta-suave);
-  text-align: center;
-}
-
-.aviso:empty {
-  display: none;
-}
-
 .seccion {
   padding-top: 2.5rem;
 }
@@ -217,7 +199,7 @@ body {
   color: var(--naranja);
 }
 
-/* Trazo de pincel ocre bajo el título, como subrayado a mano */
+
 .seccion__titulo::after {
   content: "";
   display: block;
@@ -233,7 +215,7 @@ body {
 .seccion__nota {
   margin: 0 0 1.1rem;
   font-size: 0.9rem;
-  color: var(--tinta-suave);
+  color: var(--naranja);
 }
 
 /* Plato: nombre (Playwrite ES) y precio (Çizgili) sobre pauta de cuaderno.

@@ -20,8 +20,6 @@
 const MENU = {
   local: {
     nombre: "Sibarita",
-    lema: "Platos calientes al momento · Bocadillos de masa madre · Postres · Crepes de trigo sarraceno por la tarde",
-    aviso: "A cualquier hora: cocina caliente preparada al momento. Por la tarde: estrenamos nuestras crepes de trigo sarraceno dulces y saladas.",
     direccion: "Plaza Moyúa · Bilbao",
     mapsUrl: "https://maps.google.com/?q=Plaza+Moyúa+Bilbao",
     telefono: "600 000 000",

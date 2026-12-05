@@ -26,8 +26,6 @@
 
   /* ---------- Cabecera y pie ---------- */
   function renderizarLocal(local) {
-    document.getElementById("lema").textContent = local.lema || "";
-    document.getElementById("aviso").textContent = local.aviso || "";
 
     var pedido = document.getElementById("pie-pedido");
     if (local.whatsapp) {
