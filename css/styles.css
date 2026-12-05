@@ -49,6 +49,14 @@
   --grosor-platos: 0.0001em;
   /* ★ GROSOR de los nombres de los platos:
                                    0 = fino · 0.02em = actual · 0.04em = muy grueso */
+
+  /* ★ TAMAÑO DEL LOGO
+     --logo-movil:      ancho en móviles (pantallas de menos de 768px)
+     --logo-escritorio: ancho en tablet y ordenador
+     Ejemplos móvil: 11rem = 176px · 14rem = 224px · 17rem = 272px */
+  --logo-movil: 14rem;
+  --logo-escritorio: 20rem;
+
   /* azul de cuaderno */
   --tinta-suave: #4F7FA8;
   --pauta: rgba(31, 95, 150, 0.45);
@@ -111,15 +119,23 @@ body {
   line-height: 0;
 }
 
+/* Móvil: usa --logo-movil, pero nunca más del 85 % del ancho de pantalla
+   (para que no se salga en móviles muy estrechos). */
 .marca__logo {
   display: block;
   /* halo blanco suave: separa el logo de los cuadros del mantel */
   filter: drop-shadow(0 0 0.6rem rgba(255, 255, 255, 0.9));
-  /* móvil ≈ 180px · escritorio 320px; con el móvil en horizontal (poca
-     altura) también se limita por el alto de pantalla (60vh) */
-  width: clamp(11rem, min(48vw, 1000vh), 20rem);
+  width: min(var(--logo-movil), 85vw);
   height: auto;
   margin: 0 auto;
+}
+
+/* Tablet y ordenador: usa --logo-escritorio. Con el móvil en horizontal
+   (poca altura) se limita además al 60 % del alto de pantalla. */
+@media (min-width: 48rem) {
+  .marca__logo {
+    width: min(var(--logo-escritorio), 60vh);
+  }
 }
 
 /* ---------- Navegación de secciones ----------
