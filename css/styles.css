@@ -117,7 +117,7 @@ body {
   filter: drop-shadow(0 0 0.6rem rgba(255, 255, 255, 0.9));
   /* móvil ≈ 180px · escritorio 320px; con el móvil en horizontal (poca
      altura) también se limita por el alto de pantalla (60vh) */
-  width: clamp(11rem, min(48vw, 60vh), 20rem);
+  width: clamp(11rem, min(48vw, 70vh), 20rem);
   height: auto;
   margin: 0 auto;
 }
@@ -193,7 +193,8 @@ body {
 .carta {
   max-width: var(--ancho);
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  /* abajo: ≈ 20px en móvil, hasta 48px en escritorio */
+  padding: 1.5rem 1rem clamp(1.25rem, 4vw, 3rem);
 }
 
 .seccion {
@@ -344,7 +345,8 @@ body {
 /* ---------- Pie ---------- */
 .pie {
   position: relative;
-  margin-top: 2rem;
+  /* ≈ 8px en móvil, hasta 32px en escritorio */
+  margin-top: clamp(0.5rem, 2vw, 2rem);
 }
 
 .pie .mantel--abajo {
