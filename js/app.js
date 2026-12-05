@@ -24,33 +24,6 @@
     return precio.toFixed(2).replace(".", ",") + " €";
   }
 
-  /* ---------- Cabecera y pie ---------- */
-  function renderizarLocal(local) {
-
-    var pedido = document.getElementById("pie-pedido");
-    if (local.whatsapp) {
-      var wa = crear("a", "boton", "Pedir por WhatsApp");
-      wa.href = "https://wa.me/" + encodeURIComponent(local.whatsapp);
-      wa.target = "_blank";
-      wa.rel = "noopener noreferrer";
-      pedido.appendChild(wa);
-    }
-    if (local.telefono) {
-      var tel = crear("a", "boton boton--claro", "Llamar · " + local.telefono);
-      tel.href = "tel:" + local.telefono.replace(/\s+/g, "");
-      pedido.appendChild(tel);
-    }
-
-    var horarios = document.getElementById("pie-horarios");
-    (local.horarios || []).forEach(function (h) {
-      horarios.appendChild(crear("dt", null, h.dias));
-      horarios.appendChild(crear("dd", null, h.horas));
-    });
-
-    document.getElementById("pie-direccion").textContent = local.direccion || "";
-    document.getElementById("pie-maps").href = local.mapsUrl || "#";
-  }
-
   /* ---------- Carta ---------- */
   function renderizarPlato(item) {
     var plato = crear("article", "plato");
@@ -165,7 +138,6 @@
 
   /* ---------- Arranque ---------- */
   function iniciar() {
-    renderizarLocal(MENU.local);
     renderizarNavegacion(MENU.secciones);
     var carta = document.getElementById("carta");
     MENU.secciones.forEach(function (s) { carta.appendChild(renderizarSeccion(s)); });
