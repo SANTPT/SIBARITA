@@ -84,6 +84,48 @@
     return img;
   }
 
+  // Icono de alérgeno de un plato: botón que al tocarlo (o pasar el ratón)
+  // muestra el nombre al final de la fila. Solo uno a la vez en toda la carta.
+  function botonAlergeno(dato) {
+    var boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "alergeno-boton";
+    boton.setAttribute("aria-label", "Contiene " + dato.nombre);
+    boton.dataset.nombre = dato.nombre;
+    var img = icono(dato, "alergeno", "");
+    img.alt = "";
+    img.removeAttribute("title");
+    boton.appendChild(img);
+    boton.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var yaVisible = boton.classList.contains("ver");
+      ocultarNombreAlergeno();
+      if (!yaVisible) mostrarNombreAlergeno(boton);
+    });
+    // En pantallas táctiles un toque simula "mouseenter" antes del clic y
+    // el nombre se abriría y cerraría a la vez: el hover solo con ratón.
+    if (window.matchMedia("(hover: hover)").matches) {
+      boton.addEventListener("mouseenter", function () { mostrarNombreAlergeno(boton); });
+      boton.addEventListener("mouseleave", ocultarNombreAlergeno);
+    }
+    return boton;
+  }
+
+  function mostrarNombreAlergeno(boton) {
+    ocultarNombreAlergeno();
+    boton.classList.add("ver");
+    var hueco = boton.parentNode.querySelector(".plato__alergeno-nombre");
+    if (hueco) hueco.textContent = boton.dataset.nombre;
+  }
+
+  function ocultarNombreAlergeno() {
+    document.querySelectorAll(".alergeno-boton.ver").forEach(function (b) {
+      b.classList.remove("ver");
+      var hueco = b.parentNode.querySelector(".plato__alergeno-nombre");
+      if (hueco) hueco.textContent = "";
+    });
+  }
+
   /* ---------- Carta ---------- */
   function renderizarPlato(item) {
     var plato = crear("article", "plato");
@@ -111,8 +153,13 @@
         console.warn("Alérgeno desconocido en «" + item.nombre + "»: " + clave);
         return;
       }
-      extras.appendChild(icono(al, "alergeno", "Contiene "));
+      extras.appendChild(botonAlergeno(al));
     });
+    if (item.alergenos && item.alergenos.length) {
+      var etiquetaNombre = crear("span", "plato__alergeno-nombre");
+      etiquetaNombre.setAttribute("aria-live", "polite");
+      extras.appendChild(etiquetaNombre);
+    }
     if (extras.childNodes.length) plato.appendChild(extras);
 
     return plato;
@@ -275,6 +322,11 @@
     window.addEventListener("resize", alCambiarTamano);
     var nav = document.getElementById("navegacion");
     nav.addEventListener("scroll", actualizarFundidos, { passive: true });
+    // tocar fuera de un icono de alérgeno (o pulsar Esc) oculta su nombre
+    document.addEventListener("click", ocultarNombreAlergeno);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") ocultarNombreAlergeno();
+    });
     actualizarFundidos();
   }
 

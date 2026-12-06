@@ -58,7 +58,8 @@
   --logo-escritorio: 20rem;
 
   /* ★ TAMAÑO DE LOS ICONOS DE ALÉRGENOS junto a cada plato */
-  --icono-alergeno: 2rem;
+  --icono-alergeno: clamp(1.75rem, 6.5vw, 2rem);
+  /* 28px en móviles pequeños → 32px desde ~490px de ancho */
   /* azul de cuaderno */
   --tinta-suave: #4F7FA8;
   --pauta: rgba(31, 95, 150, 0.45);
@@ -379,11 +380,15 @@ body {
 }
 
 /* ---------- Alérgenos ----------
-   Iconos redondos de colores (assets/alergenos/*.svg). Junto al plato van
-   solos, a tamaño --icono-alergeno; al tocarlos o pasar el ratón se ve el
-   nombre (title). En la leyenda van con su nombre al lado. */
+   Iconos redondos de colores (assets/alergenos/*.svg). Debajo de cada plato
+   van en fila, alineados con la descripción, con un aro blanco y una sombra
+   suave para que parezcan pegatinas sobre el papel. Al tocar un icono (o
+   pasar el ratón) su nombre aparece a la derecha de la fila, en ocre.
+   En la leyenda van con su nombre al lado. */
 .plato__extras {
   align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
 }
 
 .alergeno {
@@ -391,6 +396,54 @@ body {
   width: var(--icono-alergeno);
   height: var(--icono-alergeno);
   flex: none;
+  border-radius: 50%;
+}
+
+/* Botón que envuelve cada icono del plato: se puede tocar y enfocar */
+.alergeno-boton {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.alergeno-boton .alergeno {
+  box-shadow: 0 0 0 2px #fff, 0 0.15rem 0.4rem rgba(120, 72, 20, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.alergeno-boton:hover .alergeno,
+.alergeno-boton.ver .alergeno {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ocre), 0 0.25rem 0.6rem rgba(120, 72, 20, 0.22);
+}
+
+.alergeno-boton:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alergeno-boton .alergeno {
+    transition: none;
+  }
+}
+
+/* Nombre del alérgeno tocado, al final de la fila */
+.plato__alergeno-nombre {
+  margin-left: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--naranja);
+  white-space: nowrap;
+}
+
+.plato__alergeno-nombre:empty {
+  display: none;
 }
 
 /* El icono de tipo de plato (carne, pescado, vegetariano) se separa de
