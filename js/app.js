@@ -9,6 +9,7 @@
   "use strict";
 
   var ETIQUETAS = { vegana: "Vegana", veggie: "Veggie", singluten: "Sin gluten" };
+  var RUTA_ICONOS = "assets/alergenos/";
   var scrollProgramado = false;
   var temporizador = null;
 
@@ -24,6 +25,65 @@
     return precio.toFixed(2).replace(".", ",") + " €";
   }
 
+  function obtenerPrecio(item) {
+    if (typeof item.precio === "number") return formatearPrecio(item.precio);
+    if (!item.precioTexto) return "";
+    return item.precioTexto.replace(/(\d+(?:[.,]\d+)?)(?![\d.,]|\s*€)/g, "$1 €");
+  }
+
+  /* ---------- Cabecera y pie ---------- */
+  // Si un elemento no está en el HTML (p. ej. quitaste el lema o el pie),
+  // se salta sin romper el resto de la carta.
+  function porId(id) { return document.getElementById(id); }
+
+  function renderizarLocal(local) {
+    var lema = porId("lema");
+    if (lema) lema.textContent = local.lema || "";
+    var aviso = porId("aviso");
+    if (aviso) aviso.textContent = local.aviso || "";
+
+    var pedido = porId("pie-pedido");
+    if (pedido && local.whatsapp) {
+      var wa = crear("a", "boton", "Pedir por WhatsApp");
+      wa.href = "https://wa.me/" + encodeURIComponent(local.whatsapp);
+      wa.target = "_blank";
+      wa.rel = "noopener noreferrer";
+      pedido.appendChild(wa);
+    }
+    if (pedido && local.telefono) {
+      var tel = crear("a", "boton boton--claro", "Llamar · " + local.telefono);
+      tel.href = "tel:" + local.telefono.replace(/\s+/g, "");
+      pedido.appendChild(tel);
+    }
+
+    var horarios = porId("pie-horarios");
+    if (horarios) {
+      (local.horarios || []).forEach(function (h) {
+        horarios.appendChild(crear("dt", null, h.dias));
+        horarios.appendChild(crear("dd", null, h.horas));
+      });
+    }
+
+    var direccion = porId("pie-direccion");
+    if (direccion) direccion.textContent = local.direccion || "";
+    var maps = porId("pie-maps");
+    if (maps) maps.href = local.mapsUrl || "#";
+  }
+
+  /* ---------- Iconos de alérgenos y tipo de plato ---------- */
+  function icono(dato, clase, prefijo) {
+    var img = document.createElement("img");
+    img.className = clase;
+    img.src = RUTA_ICONOS + dato.icono;
+    img.alt = prefijo + dato.nombre;      // lo leen los lectores de pantalla
+    img.title = dato.nombre;              // se ve al pasar el ratón
+    img.width = 64;
+    img.height = 64;
+    img.loading = "lazy";
+    img.decoding = "async";
+    return img;
+  }
+
   /* ---------- Carta ---------- */
   function renderizarPlato(item) {
     var plato = crear("article", "plato");
@@ -33,11 +93,7 @@
     nombre.title = item.nombre;
     linea.appendChild(nombre);
 
-    var precio = "";
-    if (typeof item.precio === "number") precio = formatearPrecio(item.precio);
-    else if (item.precioTexto) {
-      precio = item.precioTexto.indexOf("€") === -1 ? item.precioTexto + " €" : item.precioTexto;
-    }
+    var precio = obtenerPrecio(item);
     linea.appendChild(crear("span", "plato__precio", precio));
     plato.appendChild(linea);
 
@@ -47,13 +103,15 @@
     (item.tags || []).forEach(function (t) {
       if (ETIQUETAS[t]) extras.appendChild(crear("span", "etiqueta", ETIQUETAS[t]));
     });
+    var tipo = item.tipo && MENU.tipos && MENU.tipos[item.tipo];
+    if (tipo) extras.appendChild(icono(tipo, "alergeno alergeno--tipo", "Plato de "));
     (item.alergenos || []).forEach(function (clave) {
       var al = MENU.alergenos && MENU.alergenos[clave];
-      if (!al) return;
-      var b = crear("span", "alergeno", al.simbolo);
-      b.title = al.nombre;
-      b.setAttribute("aria-label", "Alérgeno: " + al.nombre);
-      extras.appendChild(b);
+      if (!al) {
+        console.warn("Alérgeno desconocido en «" + item.nombre + "»: " + clave);
+        return;
+      }
+      extras.appendChild(icono(al, "alergeno", "Contiene "));
     });
     if (extras.childNodes.length) plato.appendChild(extras);
 
@@ -71,18 +129,29 @@
     return bloque;
   }
 
-  function renderizarLeyenda(alergenos) {
-    var caja = crear("section", "leyenda");
-    caja.id = "alergenos";
-    caja.appendChild(crear("h2", null, "Alérgenos"));
+  // Leyenda: primero los 14 alérgenos, después el tipo de plato.
+  function listaIconos(datos) {
     var lista = crear("ul");
-    Object.keys(alergenos).forEach(function (clave) {
+    Object.keys(datos).forEach(function (clave) {
       var li = crear("li");
-      li.appendChild(crear("span", "alergeno", alergenos[clave].simbolo));
-      li.appendChild(document.createTextNode(alergenos[clave].nombre));
+      var img = icono(datos[clave], "alergeno", "");
+      img.alt = "";                       // el nombre ya está escrito al lado
+      li.appendChild(img);
+      li.appendChild(crear("span", null, datos[clave].nombre));
       lista.appendChild(li);
     });
-    caja.appendChild(lista);
+    return lista;
+  }
+
+  function renderizarLeyenda(alergenos, tipos) {
+    var caja = crear("section", "leyenda");
+    caja.id = "alergenos";
+    caja.appendChild(crear("p", "leyenda__aviso",
+      "Si tienes alguna alergia o intolerancia, avísanos antes de pedir."));
+    caja.appendChild(listaIconos(alergenos));
+    if (tipos) {
+      caja.appendChild(listaIconos(tipos));
+    }
     return caja;
   }
 
@@ -116,8 +185,28 @@
     nav.querySelectorAll("a").forEach(function (a) {
       var activo = a.getAttribute("href") === "#" + id;
       a.classList.toggle("activa", activo);
-      if (activo) nav.scrollLeft = a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2;
+      if (activo) centrarPastilla(nav, a);
     });
+  }
+
+  // Lleva la pastilla activa al centro de la barra, con suavidad y solo
+  // si hace falta (si ya se ve entera, no mueve nada).
+  function centrarPastilla(nav, a) {
+    var izq = a.offsetLeft - nav.scrollLeft;
+    var visible = izq >= 16 && izq + a.offsetWidth <= nav.clientWidth - 16;
+    if (visible) return;
+    var destino = a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2;
+    var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (nav.scrollTo) nav.scrollTo({ left: destino, behavior: suave ? "smooth" : "auto" });
+    else nav.scrollLeft = destino;
+  }
+
+  // Fundido solo en el lado donde quedan pastillas por ver
+  function actualizarFundidos() {
+    var nav = document.getElementById("navegacion");
+    var max = nav.scrollWidth - nav.clientWidth;
+    nav.classList.toggle("mas-izq", nav.scrollLeft > 4);
+    nav.classList.toggle("mas-der", nav.scrollLeft < max - 4);
   }
 
   function seguirScroll() {
@@ -136,15 +225,57 @@
     marcarActivo(id);
   }
 
+  /* ---------- Renglones de los nombres ----------
+     Máximo 2 renglones por nombre con el precio siempre al lado: si ocupa
+     más, se reduce poco a poco la letra de ese nombre (--escala) hasta que
+     quepa, sin bajar de ESCALA_MINIMA. */
+  var MAX_RENGLONES = 2;
+  var ESCALA_MINIMA = 0.7;
+  function contarRenglones(nombre) {
+    var alto = parseFloat(getComputedStyle(nombre).lineHeight);
+    return Math.round(nombre.getBoundingClientRect().height / alto);
+  }
+  function ajustarRenglones() {
+    document.querySelectorAll(".plato__nombre").forEach(function (nombre) {
+      var escala = 1;
+      nombre.style.setProperty("--escala", escala);
+      while (contarRenglones(nombre) > MAX_RENGLONES && escala > ESCALA_MINIMA) {
+        escala = Math.round((escala - 0.04) * 100) / 100;
+        nombre.style.setProperty("--escala", escala);
+      }
+    });
+  }
+
+  // En el móvil, al hacer scroll la barra de direcciones aparece/desaparece y
+  // lanza "resize" sin cambiar el ancho: solo se vuelve a medir si cambia el
+  // ancho (giro de pantalla o ventana redimensionada), así no hay saltos.
+  var temporizadorRenglones;
+  var anchoMedido = window.innerWidth;
+  function alCambiarTamano() {
+    actualizarFundidos();
+    if (window.innerWidth === anchoMedido) return;
+    anchoMedido = window.innerWidth;
+    clearTimeout(temporizadorRenglones);
+    temporizadorRenglones = setTimeout(ajustarRenglones, 150);
+  }
+
   /* ---------- Arranque ---------- */
   function iniciar() {
+    renderizarLocal(MENU.local);
     renderizarNavegacion(MENU.secciones);
     var carta = document.getElementById("carta");
     MENU.secciones.forEach(function (s) { carta.appendChild(renderizarSeccion(s)); });
-    if (MENU.alergenos) carta.appendChild(renderizarLeyenda(MENU.alergenos));
+    if (MENU.alergenos) carta.appendChild(renderizarLeyenda(MENU.alergenos, MENU.tipos));
     window.addEventListener("scroll", seguirScroll, { passive: true });
     window.addEventListener("resize", seguirScroll);
     seguirScroll();
+    ajustarRenglones();
+    // vuelve a medir cuando cargan las fuentes y al girar o cambiar el tamaño
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarRenglones);
+    window.addEventListener("resize", alCambiarTamano);
+    var nav = document.getElementById("navegacion");
+    nav.addEventListener("scroll", actualizarFundidos, { passive: true });
+    actualizarFundidos();
   }
 
   document.addEventListener("DOMContentLoaded", iniciar);

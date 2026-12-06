@@ -57,6 +57,8 @@
   --logo-movil: 14rem;
   --logo-escritorio: 20rem;
 
+  /* ★ TAMAÑO DE LOS ICONOS DE ALÉRGENOS junto a cada plato */
+  --icono-alergeno: 2rem;
   /* azul de cuaderno */
   --tinta-suave: #4F7FA8;
   --pauta: rgba(31, 95, 150, 0.45);
@@ -155,9 +157,21 @@ body {
   border-bottom: 1px solid var(--pauta-fina);
   box-shadow: 0 0.25rem 0.8rem rgba(120, 72, 20, 0.06);
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1rem, #000 calc(100% - 2rem), transparent);
-  mask-image: linear-gradient(to right, transparent 0, #000 1rem, #000 calc(100% - 2rem), transparent);
+  /* fundido solo en el lado donde quedan más pastillas (lo marca app.js) */
+  --fundido-izq: 0rem;
+  --fundido-der: 0rem;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fundido-izq), #000 calc(100% - var(--fundido-der)), transparent);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fundido-izq), #000 calc(100% - var(--fundido-der)), transparent);
+}
+
+.navegacion.mas-izq {
+  --fundido-izq: 2rem;
+}
+
+.navegacion.mas-der {
+  --fundido-der: 2.5rem;
 }
 
 @media (min-width: 48rem) {
@@ -203,6 +217,32 @@ body {
 .navegacion a:focus-visible {
   outline: 2px solid var(--tinta);
   outline-offset: 2px;
+}
+
+/* Móvil: pastillas más compactas para que quepan más a la vista,
+   deslizamiento suave con el dedo y "imán" que encaja cada pastilla. */
+@media (max-width: 47.99rem) {
+  .navegacion {
+    gap: 0.4rem;
+    padding: 0 0.75rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .navegacion a {
+    height: 2.25rem;
+    padding: 0 0.85rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  /* espacio final para que la última pastilla no quede bajo el fundido */
+  .navegacion::after {
+    content: "";
+    flex: none;
+    width: 0.75rem;
+    height: 1px;
+  }
 }
 
 /* ---------- Carta ---------- */
@@ -286,6 +326,31 @@ body {
   white-space: nowrap;
 }
 
+/* El precio va siempre a la derecha, con su espacio reservado, y centrado
+   en vertical respecto al nombre: en medio del renglón si es uno solo, o
+   entre los dos renglones si el nombre ocupa dos.
+   Si con el precio al lado un nombre ocuparía más de 2 renglones, app.js
+   reduce --escala (solo la letra de ese nombre) hasta que quepa en 2.
+   El interlineado se divide por la misma escala para que cada renglón
+   siga midiendo 1.6em y la pauta del cuaderno no se descuadre. */
+.plato__linea {
+  align-items: center;
+}
+
+.plato__nombre {
+  --escala: 1;
+  font-size: calc(0.92em * var(--escala));
+  line-height: calc(1.739 / var(--escala));
+}
+
+/* Móviles muy estrechos (≤ 360px): letra algo menor para que los nombres
+   largos quepan en 2 renglones */
+@media (max-width: 22.5rem) {
+  .plato__linea {
+    font-size: 1.2rem;
+  }
+}
+
 .plato__descripcion {
   margin: 0.35rem 0 0 0.6rem;
   font-size: 0.95rem;
@@ -313,49 +378,80 @@ body {
   background: #EEF4E3;
 }
 
-.alergeno {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  padding: 0 0.3rem;
-  border: 1px solid var(--ocre);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  /* 12px: legible en el móvil */
-  font-weight: 700;
-  color: var(--naranja);
-  cursor: help;
+/* ---------- Alérgenos ----------
+   Iconos redondos de colores (assets/alergenos/*.svg). Junto al plato van
+   solos, a tamaño --icono-alergeno; al tocarlos o pasar el ratón se ve el
+   nombre (title). En la leyenda van con su nombre al lado. */
+.plato__extras {
+  align-items: center;
 }
 
-/* Leyenda de alérgenos */
+.alergeno {
+  display: block;
+  width: var(--icono-alergeno);
+  height: var(--icono-alergeno);
+  flex: none;
+}
+
+/* El icono de tipo de plato (carne, pescado, vegetariano) se separa de
+   los alérgenos con un pequeño hueco y una raya fina */
+.alergeno--tipo {
+  margin-right: 0.35rem;
+  padding-right: 0.5rem;
+  box-sizing: content-box;
+  border-right: 1px solid var(--pauta-fina);
+}
+
+/* Si el plato aún no tiene alérgenos, no hace falta la raya */
+.alergeno--tipo:last-child {
+  border-right: 0;
+}
+
+/* Leyenda al final de la carta */
 .leyenda {
-  margin-top: 1rem;
-  padding: 1.25rem;
-  border: 1px dashed var(--ocre);
-  border-radius: 0.6rem;
+  margin-top: 2.5rem;
 }
 
 .leyenda h2 {
-  margin: 0 0 0.75rem;
-  font: 400 1.8rem/1.1 "Sofia", cursive;
+  margin: 0 0 0.25rem;
+  font: 400 clamp(2.2rem, 8vw, 2.8rem)/1.1 "Sofia", cursive;
+  color: var(--naranja);
+}
+
+.leyenda__aviso {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.leyenda h3 {
+  margin: 1.25rem 0 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 700;
   color: var(--naranja);
 }
 
 .leyenda ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
-  gap: 0.5rem 1rem;
+  /* 2 columnas en móvil, 3 o 4 en pantallas más anchas */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.6rem 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: 0.85rem;
+  line-height: 1.25;
 }
 
 .leyenda li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
+}
+
+.leyenda .alergeno {
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 /* ---------- Pie ---------- */

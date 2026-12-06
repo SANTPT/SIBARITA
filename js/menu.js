@@ -10,7 +10,11 @@
    - Añadir una sección -> copia un bloque de "secciones" con un id único
 
    Etiquetas (tags) admitidas: "vegana", "veggie", "singluten"
-   Alérgenos: usa las claves del bloque "alergenos" (gluten, huevo...)
+   Alérgenos: alergenos: ["gluten", "huevos", ...] con las claves del bloque "alergenos"
+   Tipo de plato: tipo: "carne" | "pescado" | "vegetariano"
+
+   ⚠ ALÉRGENOS SIN RELLENAR: ningún plato tiene todavía su lista de alérgenos.
+     Rellénala con las fichas de tus recetas y proveedores antes de publicar.
 
    Platos y precios: carta para clientes (PDF) de Sibarita · Plaza Moyúa.
    ⚠ Teléfono, WhatsApp y horarios siguen siendo DE EJEMPLO
@@ -20,6 +24,8 @@
 const MENU = {
   local: {
     nombre: "Sibarita",
+    lema: "Platos calientes al momento · Bocadillos de masa madre · Postres · Crepes de trigo sarraceno por la tarde",
+    aviso: "A cualquier hora: cocina caliente preparada al momento. Por la tarde: estrenamos nuestras crepes de trigo sarraceno dulces y saladas.",
     direccion: "Plaza Moyúa · Bilbao",
     mapsUrl: "https://maps.google.com/?q=Plaza+Moyúa+Bilbao",
     telefono: "600 000 000",
@@ -31,16 +37,25 @@ const MENU = {
     ]
   },
 
+  /* ---------- Alérgenos ----------
+     Los 14 alérgenos de declaración obligatoria (Reglamento UE 1169/2011,
+     anexo II), en el orden oficial. Iconos en assets/alergenos/.
+     En cada plato: alergenos: ["gluten", "huevos", "lacteos"]            */
   alergenos: {
-    gluten: { simbolo: "G", nombre: "Gluten" },
-    huevo: { simbolo: "H", nombre: "Huevo" },
-    lacteos: { simbolo: "L", nombre: "Lácteos" },
-    pescado: { simbolo: "P", nombre: "Pescado" },
-    frutos_secos: { simbolo: "FS", nombre: "Frutos de cáscara" },
-    apio: { simbolo: "A", nombre: "Apio" },
-    mostaza: { simbolo: "M", nombre: "Mostaza" },
-    sulfitos: { simbolo: "S", nombre: "Sulfitos" },
-    soja: { simbolo: "So", nombre: "Soja" }
+    gluten: { icono: "01_gluten.svg", nombre: "Gluten" },
+    crustaceos: { icono: "02_crustaceos.svg", nombre: "Crustáceos" },
+    huevos: { icono: "03_huevos.svg", nombre: "Huevos" },
+    pescado: { icono: "04_pescado.svg", nombre: "Pescado" },
+    cacahuetes: { icono: "05_cacahuetes.svg", nombre: "Cacahuetes" },
+    soja: { icono: "06_soja.svg", nombre: "Soja" },
+    lacteos: { icono: "07_lacteos.svg", nombre: "Lácteos" },
+    frutos_cascara: { icono: "08_frutos_de_cascara.svg", nombre: "Frutos de cáscara" },
+    apio: { icono: "09_apio.svg", nombre: "Apio" },
+    mostaza: { icono: "10_mostaza.svg", nombre: "Mostaza" },
+    sesamo: { icono: "11_sesamo.svg", nombre: "Sésamo" },
+    sulfitos: { icono: "12_sulfitos.svg", nombre: "Sulfitos" },
+    altramuces: { icono: "14_altramuces.svg", nombre: "Altramuces" },
+    moluscos: { icono: "15_moluscos.svg", nombre: "Moluscos" }
   },
 
   secciones: [
@@ -49,10 +64,10 @@ const MENU = {
       titulo: "Principales",
       nota: "Cocina caliente preparada al momento.",
       items: [
-        { nombre: "Salmón a baja temperatura", descripcion: "Salsa cítrica con un toque de eneldo, arroz salvaje y bimi.", precio: 16.5 },
-        { nombre: "Taco de merluza a baja temperatura", descripcion: "Mantequilla de miso, puré de patata y sésamo y espárrago verde.", precio: 15.0 },
-        { nombre: "Carrillera a baja temperatura", descripcion: "Salsa de vino tinto y chocolate negro, parmentier y gajo de col asada.", precio: 15.5 },
-        { nombre: "Pechuga de pollo a baja temperatura", descripcion: "Salsa de setas, arroz y bimi o espárrago verde.", precio: 10.5 },
+        { nombre: "Salmón a baja temperatura", tipo: "pescado", descripcion: "Salsa cítrica con un toque de eneldo, arroz salvaje y bimi.", precio: 16.5 },
+        { nombre: "Taco de merluza a baja temperatura", tipo: "pescado", descripcion: "Mantequilla de miso, puré de patata y sésamo y espárrago verde.", precio: 15.0 },
+        { nombre: "Carrillera a baja temperatura", tipo: "carne", descripcion: "Salsa de vino tinto y chocolate negro, parmentier y gajo de col asada.", precio: 15.5 },
+        { nombre: "Pechuga de pollo a baja temperatura", tipo: "carne", descripcion: "Salsa de setas, arroz y bimi o espárrago verde.", precio: 10.5 },
         { nombre: "Tofu ahumado al miso y sésamo", descripcion: "Escalivada asada y quinoa.", precio: 12.5, tags: ["vegana"] }
       ]
     },
@@ -70,11 +85,11 @@ const MENU = {
       titulo: "Quiches",
       nota: "Precio por porción.",
       items: [
-        { nombre: "Pato, cebolla caramelizada y calabaza", descripcion: "Pato confitado, cebolla caramelizada y calabaza.", precio: 6.5 },
+        { nombre: "Pato, cebolla caramelizada y calabaza", tipo: "carne", descripcion: "Pato confitado, cebolla caramelizada y calabaza.", precio: 6.5 },
         { nombre: "Col, queso azul y nueces", descripcion: "Col, queso azul y nueces.", precio: 6.0 },
         { nombre: "Puerro y queso Idiazabal DOP", descripcion: "Puerro y queso Idiazabal DOP.", precio: 7.0 },
-        { nombre: "Beicon, trufa y cebolla caramelizada", descripcion: "Beicon, trufa y cebolla caramelizada.", precio: 6.5 },
-        { nombre: "Clásica de bacon y queso", descripcion: "Bacon y queso fundente.", precio: 5.8 },
+        { nombre: "Beicon, trufa y cebolla caramelizada", tipo: "carne", descripcion: "Beicon, trufa y cebolla caramelizada.", precio: 6.5 },
+        { nombre: "Clásica de bacon y queso", tipo: "carne", descripcion: "Bacon y queso fundente.", precio: 5.8 },
         { nombre: "Vegana de calabaza, piquillo, tofu y nueces", descripcion: "Calabaza asada, piquillo, tofu ahumado y nueces.", precio: 6.5, tags: ["vegana"] }
       ]
     },
@@ -83,10 +98,10 @@ const MENU = {
       titulo: "Bocadillos",
       nota: "En pan de masa madre.",
       items: [
-        { nombre: "Pato confitado deshilachado", descripcion: "Cebolla morada encurtida y eneldo.", precio: 11.0 },
-        { nombre: "Pollo a baja temperatura", descripcion: "Manzana, salsa de mostaza de Dijon con miel y crema de queso, fruto seco y mezclum.", precio: 10.5 },
+        { nombre: "Pato confitado deshilachado", tipo: "carne", descripcion: "Cebolla morada encurtida y eneldo.", precio: 11.0 },
+        { nombre: "Pollo a baja temperatura", tipo: "carne", descripcion: "Manzana, salsa de mostaza de Dijon con miel y crema de queso, fruto seco y mezclum.", precio: 10.5 },
         { nombre: "Heura", descripcion: "Crema de piquillo y calabaza asada, cebolla morada encurtida y rúcula.", precio: 11.5, tags: ["vegana"] },
-        { nombre: "Carrillera a baja temperatura (caliente)", descripcion: "Salsa brava y rúcula.", precio: 11.5 }
+        { nombre: "Carrillera a baja temperatura (caliente)", tipo: "carne", descripcion: "Salsa brava y rúcula.", precio: 11.5 }
       ]
     },
     {
@@ -98,7 +113,7 @@ const MENU = {
         { nombre: "Cookies de chocolate y avellanas", descripcion: "Con trozos de chocolate y avellanas.", precio: 4.0 },
         { nombre: "Coulant de chocolate", descripcion: "Bizcocho de chocolate con interior fundente.", precio: 6.5 },
         { nombre: "Crema / natilla de castaña", descripcion: "Elaborada con castaña.", precio: 6.0 },
-        { nombre: "Café de filtro — Colombia / Kenia", descripcion: "Preparado en filtro (Colombia 2,80 € · Kenia 3,00 €).", precioTexto: "2,80 / 3,00" }
+        { nombre: "Café de filtro — Colombia / Kenia", descripcion: "Preparado en filtro (Colombia 2,80 € · Kenia 3,00 €).", precioTexto: "2,80 € / 3,00 €" }
       ]
     },
     {
@@ -108,7 +123,7 @@ const MENU = {
       items: [
         { nombre: "Crepe dulce con 2 toppings a elegir", descripcion: "Elige dos entre crema de chocolate, caramelo, praliné de pistacho, praliné/crema de avellana, sirope de arce, mermelada, castañas, crema de cacahuete, nueces, almendras tostadas, plátano, fresas o manzana/pera.", precio: 5.5 },
         { nombre: "Queso Idiazabal DOP, manzana laminada y nueces tostadas", precio: 6.5 },
-        { nombre: "Pollo a baja temperatura con crema de queso trufada", precio: 7.0 },
+        { nombre: "Pollo a baja temperatura con crema de queso trufada", tipo: "carne", precio: 7.0 },
         { nombre: "Calabaza asada, queso de cabra, miel y almendras tostadas", precio: 6.5 }
       ]
     },
@@ -118,10 +133,10 @@ const MENU = {
       nota: "Para tomar aquí o llevarte a casa.",
       items: [
         { nombre: "Vino tinto / Vino blanco", descripcion: "Botellita individual (187,5 ml).", precio: 3.8 },
-        { nombre: "Cerveza clásica o especial / Cerveza tostada o 0,0", descripcion: "Servicio en mesa o para llevar.", precioTexto: "2,50 / 2,70" },
-        { nombre: "Refrescos / Agua mineral", descripcion: "Refresco 2,20 € · Agua 1,80 €.", precioTexto: "2,20 / 1,80" },
-        { nombre: "Cervezas con alcohol para llevar (3 opciones)", descripcion: "Tostada/artesana (3,20 €) · Rubia/IPA (3,40 €) · Abadía/reserva (4,20 €).", precioTexto: "3,20 – 4,20" },
-        { nombre: "Vinos de 750 ml para llevar (3 opciones)", descripcion: "Tinto crianza (13,50 €) · Blanco/txakoli (13,00 €) · Espumoso/cava o rosado (14,50 €).", precioTexto: "13,00 – 14,50" }
+        { nombre: "Cerveza clásica o especial / Cerveza tostada o 0,0", descripcion: "Servicio en mesa o para llevar.", precioTexto: "2,50 € / 2,70 €" },
+        { nombre: "Refrescos / Agua mineral", descripcion: "Refresco 2,20 € · Agua 1,80 €.", precioTexto: "2,20 € / 1,80 €" },
+        { nombre: "Cervezas con alcohol para llevar (3 opciones)", descripcion: "Tostada/artesana (3,20 €) · Rubia/IPA (3,40 €) · Abadía/reserva (4,20 €).", precioTexto: "3,20 € – 4,20 €" },
+        { nombre: "Vinos de 750 ml para llevar (3 opciones)", descripcion: "Tinto crianza (13,50 €) · Blanco/txakoli (13,00 €) · Espumoso/cava o rosado (14,50 €).", precioTexto: "13,00 € – 14,50 €" }
       ]
     }
   ]
