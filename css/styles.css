@@ -53,8 +53,8 @@
   /* ★ TAMAÑO DEL LOGO
      --logo-movil:      ancho en móviles (pantallas de menos de 768px)
      --logo-escritorio: ancho en tablet y ordenador
-     Ejemplos móvil: 11rem = 176px · 14rem = 224px · 17rem = 272px */
-  --logo-movil: 14rem;
+     Ejemplos móvil: 14rem = 224px · 17rem = 272px · 19rem = 304px */
+  --logo-movil: 19rem;
   --logo-escritorio: 20rem;
 
   /* ★ TAMAÑO DE LOS ICONOS DE ALÉRGENOS junto a cada plato */
@@ -122,13 +122,13 @@ body {
   line-height: 0;
 }
 
-/* Móvil: usa --logo-movil, pero nunca más del 85 % del ancho de pantalla
+/* Móvil: usa --logo-movil, pero nunca más del 90 % del ancho de pantalla
    (para que no se salga en móviles muy estrechos). */
 .marca__logo {
   display: block;
   /* halo blanco suave: separa el logo de los cuadros del mantel */
   filter: drop-shadow(0 0 0.6rem rgba(255, 255, 255, 0.9));
-  width: min(var(--logo-movil), 85vw);
+  width: min(var(--logo-movil), 90vw);
   height: auto;
   margin: 0 auto;
 }

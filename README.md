@@ -101,18 +101,20 @@ git push -u origin main
 
 ## Generar el código QR
 
-El script [generar_qr.py](generar_qr.py) genera el archivo `qr_sibarita.png` en alta resolución con nivel de corrección de errores `H` (soporta hasta un 30 % de deterioro) y con los colores de la carta.
+El script [generar_qr.py](generar_qr.py) genera `qr_sibarita.svg`, un código QR **vectorial**, en **negro** y **sin fondo** (transparente), que apunta a la carta en `https://sibarita.eus/`. Al ser vectorial se puede ampliar a cualquier tamaño sin perder calidad y abrir en Illustrator, Inkscape, Canva o Figma. Usa corrección de errores `H` (sigue leyéndose con hasta un 30 % dañado).
 
 1. Instala la dependencia necesaria:
 
 ```bash
-pip install "qrcode[pil]"
+pip install qrcode
 ```
 
-2. Ejecuta el script pasando la URL pública de la carta:
+2. Ejecuta el script:
 
 ```bash
-python3 generar_qr.py https://TU_USUARIO.github.io/SIBARITA/
+python generar_qr.py
 ```
 
-Se recomienda imprimir el código resultante a un tamaño mínimo de `4 x 4 cm` y comprobar su lectura con varios teléfonos antes de plastificarlo o colocarlo en mesas y envases.
+Para otra dirección: `python generar_qr.py https://otra-url.com/`
+
+Imprímelo sobre una superficie clara a un tamaño mínimo de `4 x 4 cm` y comprueba su lectura con varios teléfonos antes de plastificarlo o colocarlo en mesas y envases.
