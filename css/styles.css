@@ -66,6 +66,12 @@
   --pauta-fina: rgba(31, 95, 150, 0.22);
   --verde: #4E7A2A;
   --alto-nav: 3.5rem;
+  /* ★ HOJAS DE LA CARTA sobre el mantel */
+  --hoja: #FCFBF4;
+  /* blanco roto de las hojas, como el papel de la carta física */
+  --sombra-hoja: 0 0.1rem 0.25rem rgba(120, 72, 20, 0.12), 0 0.6rem 1.6rem rgba(120, 72, 20, 0.14);
+  --baldosa-mantel: 125rem;
+  /* tamaño al que se ve el mantel: más grande = cuadros más grandes */
   --ancho: 42.5rem;
   /* 680px */
 }
@@ -90,16 +96,21 @@ html {
 
 body {
   margin: 0;
-  background: var(--papel);
+  /* Mantel de cuadros en toda la página, como en la carta física.
+     mantel-fondo.webp es una baldosa en espejo que se repite sin costuras;
+     se desplaza con la página (no "fixed": en iPhone da tirones). */
+  background: var(--crema) url("../assets/mantel-fondo.webp") 0 0 / var(--baldosa-mantel) auto repeat;
   color: var(--tinta);
   font: 600 1rem/1.5 "Comfortaa", "Nunito", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
-/* ---------- Mantel de cuadros (arriba y abajo) ---------- */
+/* ---------- Mantel de cuadros (arriba y abajo) ----------
+   El mantel ya es el fondo de toda la página: cabecera y pie son
+   transparentes y solo dan espacio alrededor del logo y al final. */
 .mantel {
-  background: var(--crema) url("../assets/mantel.webp") center / cover no-repeat;
+  background: none;
 }
 
 /* Cabecera estrecha y fluida: la altura la marca el logo más un margen
@@ -248,14 +259,41 @@ body {
 
 /* ---------- Carta ---------- */
 .carta {
-  max-width: var(--ancho);
+  max-width: calc(var(--ancho) + 2 * var(--margen-hoja));
   margin: 0 auto;
-  /* abajo: ≈ 20px en móvil, hasta 48px en escritorio */
-  padding: 1.5rem 1rem clamp(1.25rem, 4vw, 3rem);
+  /* a los lados asoma el mantel: ≈ 10px en móvil, hasta 24px en escritorio */
+  --margen-hoja: clamp(0.6rem, 3vw, 1.5rem);
+  padding: clamp(1rem, 3vw, 1.75rem) var(--margen-hoja) clamp(1.25rem, 4vw, 3rem);
 }
 
+/* Cada sección es una hoja de papel apoyada en el mantel */
 .seccion {
-  padding-top: 2.5rem;
+  padding: clamp(1.25rem, 4vw, 2rem) clamp(0.9rem, 4vw, 2.25rem) clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--hoja);
+  border-radius: 0.2rem;
+  box-shadow: var(--sombra-hoja);
+}
+
+.seccion + .seccion,
+.seccion + .leyenda {
+  margin-top: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+/* el último plato de la hoja no necesita hueco debajo */
+.seccion > .plato:last-child {
+  margin-bottom: 0;
+}
+
+/* En pantallas anchas las hojas se inclinan apenas, alternando, como en
+   la carta física. En el móvil van rectas para que el texto se vea nítido. */
+@media (min-width: 48rem) {
+  .seccion:nth-of-type(odd) {
+    transform: rotate(-0.35deg);
+  }
+
+  .seccion:nth-of-type(even) {
+    transform: rotate(0.3deg);
+  }
 }
 
 .seccion__titulo {
@@ -403,6 +441,41 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
 }
 
+/* Precios por tamaño (cafés): tres pastillas en fila, en crema con aro
+   ocre como las de la barra; el nombre del tamaño en naranja y el precio
+   en la misma letra que los precios de la carta. */
+.plato__tamanos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.45rem;
+  max-width: 24rem;
+  margin: 0.55rem 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.plato__tamanos li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 0.4rem 0.3rem;
+  border-radius: 0.75rem;
+  background: var(--crema);
+  box-shadow: inset 0 0 0 1px rgba(217, 152, 64, 0.45);
+}
+
+.plato__tamano-nombre {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--naranja);
+}
+
+.plato__tamano-precio {
+  font: 400 1.2rem/1.3 "Cizgili", "Comfortaa", cursive;
+  color: var(--tinta-fuerte);
+}
+
 .plato__extras {
   display: flex;
   flex-wrap: wrap;
@@ -498,6 +571,8 @@ body {
   padding-right: 0.5rem;
   box-sizing: content-box;
   border-right: 1px solid var(--pauta-fina);
+  /* sin redondeo: si no, la raya separadora se curva y parece un arco */
+  border-radius: 0;
 }
 
 /* Si el plato aún no tiene alérgenos, no hace falta la raya */
@@ -505,9 +580,16 @@ body {
   border-right: 0;
 }
 
-/* Leyenda al final de la carta */
+/* Leyenda al final de la carta: directamente sobre el mantel, sin hoja,
+   como en la carta física. Los textos llevan un halo claro para que se
+   lean bien encima de los cuadros. */
 .leyenda {
-  margin-top: 2.5rem;
+  padding: 0 clamp(0.25rem, 2vw, 1rem);
+  text-shadow: 0 0 0.35rem #fff, 0 0 0.15rem #fff;
+}
+
+.leyenda .alergeno {
+  filter: drop-shadow(0 0.1rem 0.2rem rgba(120, 72, 20, 0.2));
 }
 
 .leyenda h2 {
@@ -560,5 +642,69 @@ body {
 }
 
 .pie .mantel--abajo {
-  height: clamp(4.5rem, 9vw, 6.5rem);
+  height: clamp(3rem, 7vw, 5rem);
+}
+/* ---------- Botón flotante "Volver al inicio" ----------
+   Círculo naranja como la pastilla activa de la barra, con aro blanco para
+   que se distinga sobre la pauta y los cuadros. Oculto arriba del todo;
+   aparece deslizándose al bajar (clase .visible, la pone app.js).
+   44 px = tamaño mínimo cómodo para el dedo. Respeta la zona segura de los
+   móviles con muesca o barra de gestos (env(safe-area-inset-*)). */
+.volver-arriba {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--naranja);
+  box-shadow: 0 0 0 2px #fff, 0 0.3rem 0.9rem rgba(120, 72, 20, 0.28);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.75rem);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background-color 0.2s;
+}
+
+.volver-arriba.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.volver-arriba:hover {
+  background: #9E4A12;
+}
+
+.volver-arriba:active {
+  transform: scale(0.94);
+}
+
+.volver-arriba:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+/* En pantallas anchas, algo más grande y más separado del borde */
+@media (min-width: 48rem) {
+  .volver-arriba {
+    right: max(1.5rem, env(safe-area-inset-right));
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volver-arriba {
+    transition: opacity 0.01s, visibility 0.01s;
+    transform: none;
+  }
 }

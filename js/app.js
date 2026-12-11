@@ -27,7 +27,14 @@
 
   function obtenerPrecio(item) {
     var texto;
-    if (typeof item.precio === "number") texto = formatearPrecio(item.precio);
+    if (item.tamanos && item.tamanos.length) {
+      // precios por tamaño: junto al nombre solo el rango, p. ej. "1,80 – 3,00 €"
+      var precios = item.tamanos.map(function (t) { return t.precio; });
+      var min = Math.min.apply(null, precios), max = Math.max.apply(null, precios);
+      texto = min === max ? formatearPrecio(min)
+        : formatearPrecio(min).replace(" €", "") + " – " + formatearPrecio(max);
+    }
+    else if (typeof item.precio === "number") texto = formatearPrecio(item.precio);
     else if (!item.precioTexto) return "";
     else texto = item.precioTexto.replace(/(\d+(?:[.,]\d+)?)(?![\d.,]|\s*€)/g, "$1 €");
     // espacio fijo antes de "€": el número y su € nunca se separan de renglón
@@ -143,6 +150,7 @@
     plato.appendChild(linea);
 
     if (item.descripcion) plato.appendChild(crear("p", "plato__descripcion", item.descripcion));
+    if (item.tamanos) plato.appendChild(renderizarTamanos(item.tamanos));
     if (item.opciones) plato.appendChild(renderizarLista(item.opciones, "plato__opciones"));
 
     var extras = crear("div", "plato__extras");
@@ -167,6 +175,19 @@
     if (extras.childNodes.length) plato.appendChild(extras);
 
     return plato;
+  }
+
+  // Precios por tamaño (cafés): una pastilla por tamaño con su precio
+  function renderizarTamanos(tamanos) {
+    var lista = crear("ul", "plato__tamanos");
+    lista.setAttribute("aria-label", "Precios por tamaño");
+    tamanos.forEach(function (t) {
+      var li = crear("li");
+      li.appendChild(crear("span", "plato__tamano-nombre", t.nombre));
+      li.appendChild(crear("span", "plato__tamano-precio", formatearPrecio(t.precio).replace(" €", " €")));
+      lista.appendChild(li);
+    });
+    return lista;
   }
 
   // Texto corto seguido de una lista en columnas (leches del café,
@@ -322,6 +343,38 @@
     temporizadorRenglones = setTimeout(ajustarRenglones, 150);
   }
 
+  /* ---------- Botón flotante "Volver al inicio" ----------
+     Se muestra al haber bajado más de una pantalla (y medio) y se oculta
+     arriba del todo. Sube con suavidad salvo que el móvil tenga activado
+     "reducir movimiento", y deja el foco en la barra de categorías para
+     quien navega con teclado o lector de pantalla. */
+  function iniciarVolverArriba() {
+    var boton = porId("volver-arriba");
+    if (!boton) return;
+    var pendiente = false;
+
+    function actualizar() {
+      pendiente = false;
+      boton.classList.toggle("visible", window.scrollY > window.innerHeight * 1.5);
+    }
+
+    window.addEventListener("scroll", function () {
+      if (pendiente) return;
+      pendiente = true;
+      window.requestAnimationFrame(actualizar);
+    }, { passive: true });
+
+    boton.addEventListener("click", function () {
+      var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
+      history.replaceState(null, "", location.pathname + location.search);
+      var primera = document.querySelector("#navegacion a");
+      if (primera) primera.focus({ preventScroll: true });
+    });
+
+    actualizar();
+  }
+
   /* ---------- Arranque ---------- */
   function iniciar() {
     renderizarLocal(MENU.local);
@@ -344,6 +397,7 @@
       if (e.key === "Escape") ocultarNombreAlergeno();
     });
     actualizarFundidos();
+    iniciarVolverArriba();
   }
 
   document.addEventListener("DOMContentLoaded", iniciar);

@@ -13,7 +13,7 @@
   <link rel="preload" href="assets/fonts/playwrite-es-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cizgili.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/sofia-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=14">
+  <link rel="stylesheet" href="css/styles.css?v=20">
 </head>
 
 <body>
@@ -32,8 +32,16 @@
     <div class="mantel mantel--abajo" aria-hidden="true"></div>
   </footer>
 
-  <script src="js/menu.js?v=5"></script>
-  <script src="js/app.js?v=8"></script>
+  <!-- Botón flotante: aparece al bajar por la carta y sube al inicio -->
+  <button class="volver-arriba" id="volver-arriba" type="button" aria-label="Volver al inicio" title="Volver al inicio">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6"
+        stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <script src="js/menu.js?v=7"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 
 </html>
