@@ -26,9 +26,12 @@
   }
 
   function obtenerPrecio(item) {
-    if (typeof item.precio === "number") return formatearPrecio(item.precio);
-    if (!item.precioTexto) return "";
-    return item.precioTexto.replace(/(\d+(?:[.,]\d+)?)(?![\d.,]|\s*€)/g, "$1 €");
+    var texto;
+    if (typeof item.precio === "number") texto = formatearPrecio(item.precio);
+    else if (!item.precioTexto) return "";
+    else texto = item.precioTexto.replace(/(\d+(?:[.,]\d+)?)(?![\d.,]|\s*€)/g, "$1 €");
+    // espacio fijo antes de "€": el número y su € nunca se separan de renglón
+    return texto.replace(/ €/g, "\u00a0€");
   }
 
   /* ---------- Cabecera y pie ---------- */
@@ -140,6 +143,7 @@
     plato.appendChild(linea);
 
     if (item.descripcion) plato.appendChild(crear("p", "plato__descripcion", item.descripcion));
+    if (item.opciones) plato.appendChild(renderizarLista(item.opciones, "plato__opciones"));
 
     var extras = crear("div", "plato__extras");
     (item.tags || []).forEach(function (t) {
@@ -165,11 +169,23 @@
     return plato;
   }
 
+  // Texto corto seguido de una lista en columnas (leches del café,
+  // toppings de la crepe dulce...): { texto: "...", lista: ["...", ...] }
+  function renderizarLista(datos, clase) {
+    var caja = crear("div", clase);
+    if (datos.texto) caja.appendChild(crear("p", clase + "-texto", datos.texto));
+    var lista = crear("ul", clase + "-lista");
+    (datos.lista || []).forEach(function (texto) { lista.appendChild(crear("li", null, texto)); });
+    caja.appendChild(lista);
+    return caja;
+  }
+
   function renderizarSeccion(seccion) {
     var bloque = crear("section", "seccion");
     bloque.id = seccion.id;
     bloque.appendChild(crear("h2", "seccion__titulo", seccion.titulo));
     if (seccion.nota) bloque.appendChild(crear("p", "seccion__nota", seccion.nota));
+    if (seccion.intro) bloque.appendChild(renderizarLista(seccion.intro, "seccion__intro"));
     (seccion.items || [])
       .filter(function (item) { return item.disponible !== false; })
       .forEach(function (item) { bloque.appendChild(renderizarPlato(item)); });

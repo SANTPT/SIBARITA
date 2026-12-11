@@ -11,16 +11,16 @@
 
    Etiquetas (tags) admitidas: "vegana", "veggie", "singluten"
    Alérgenos: alergenos: ["gluten", "huevos", ...] con las claves del bloque "alergenos"
-   Tipo de plato: tipo: "carne" | "pescado" | "vegetariano"
+   Tipo de plato: tipo: "carne" | "vegetariano" (icono antes de los alérgenos)
+   Nota de sección en varias líneas: separa las líneas con \n
+   Lista dentro de una sección (p. ej. leches del café):
+     intro: { texto: "...", lista: ["...", "..."] }
+   Lista dentro de un plato (p. ej. toppings de la crepe):
+     opciones: { texto: "A elegir entre:", lista: ["...", "..."] }
 
-   ⚠ ALÉRGENOS: BORRADOR SIN VERIFICAR. Se han deducido de los ingredientes
-     de cada plato y de cómo se suelen preparar, NO de las fichas técnicas.
-     Revisa cada lista con tus recetas y las etiquetas de tus proveedores
-     (sobre todo caldos, salsas, panes, masas, encurtidos y toppings)
-     antes de publicar. Las cremas, el café y los refrescos no llevan
-     ninguno en el borrador porque no hay datos suficientes.
+   Alérgenos, platos, textos y precios: copiados de la carta física
+   definitiva (cartaDefinitiva.pdf), en el mismo orden.
 
-   Platos y precios: carta para clientes (PDF) de Sibarita · Plaza Moyúa.
    ⚠ Teléfono, WhatsApp y horarios siguen siendo DE EJEMPLO
      (no vienen en el PDF). Sustitúyelos antes de publicar.
    ============================================================ */
@@ -50,9 +50,9 @@ const MENU = {
     crustaceos: { icono: "02_crustaceos.svg", nombre: "Crustáceos" },
     huevos: { icono: "03_huevos.svg", nombre: "Huevos" },
     pescado: { icono: "04_pescado.svg", nombre: "Pescado" },
-    cacahuetes: { icono: "05_cacahuetes.svg", nombre: "Cacahuetes" },
+    cacahuetes: { icono: "05_cacahuetes.svg", nombre: "Cacahuete" },
     soja: { icono: "06_soja.svg", nombre: "Soja" },
-    lacteos: { icono: "07_lacteos.svg", nombre: "Lácteos" },
+    lacteos: { icono: "07_lacteos.svg", nombre: "Leche" },
     frutos_cascara: { icono: "08_frutos_de_cascara.svg", nombre: "Frutos de cáscara" },
     apio: { icono: "09_apio.svg", nombre: "Apio" },
     mostaza: { icono: "10_mostaza.svg", nombre: "Mostaza" },
@@ -62,17 +62,24 @@ const MENU = {
     moluscos: { icono: "15_moluscos.svg", nombre: "Moluscos" }
   },
 
+  /* ---------- Tipo de plato ----------
+     Iconos que en la carta física van delante de los alérgenos.
+     En cada plato: tipo: "carne" o tipo: "vegetariano"                  */
+  tipos: {
+    vegetariano: { icono: "16_vegetariano.svg", nombre: "Vegetariano" },
+    carne: { icono: "17_carne.svg", nombre: "Carne" }
+  },
+
   secciones: [
     {
       id: "principales",
       titulo: "Principales",
-      nota: "Cocina caliente preparada al momento.",
+      nota: "Cocina caliente preparada a baja temperatura.",
       items: [
-        { nombre: "Salmón a baja temperatura", alergenos: ["pescado"], tipo: "pescado", descripcion: "Salsa cítrica con un toque de eneldo, arroz salvaje y bimi.", precio: 16.5 },
-        { nombre: "Taco de merluza a baja temperatura", alergenos: ["pescado", "soja", "lacteos", "sesamo"], tipo: "pescado", descripcion: "Mantequilla de miso, puré de patata y sésamo y espárrago verde.", precio: 15.0 },
-        { nombre: "Carrillera a baja temperatura", alergenos: ["lacteos", "sulfitos"], tipo: "carne", descripcion: "Salsa de vino tinto y chocolate negro, parmentier y gajo de col asada.", precio: 15.5 },
-        { nombre: "Pechuga de pollo a baja temperatura", alergenos: ["lacteos"], tipo: "carne", descripcion: "Salsa de setas, arroz y bimi o espárrago verde.", precio: 10.5 },
-        { nombre: "Tofu ahumado al miso y sésamo", alergenos: ["soja", "sesamo"], descripcion: "Escalivada asada y quinoa.", precio: 12.5, tags: ["vegana"] }
+        { nombre: "Salmon", descripcion: "Salsa cítrica con un toque de eneldo, arroz salvaje y tomate cherry asado.", alergenos: ["pescado", "lacteos", "sulfitos"], precio: 16.0 },
+        { nombre: "Bacalao marinado", descripcion: "Mantequilla de miso, puré de patata, sésamo y bimi.", alergenos: ["pescado", "soja", "lacteos", "sesamo"], precio: 15.5 },
+        { nombre: "Carrillera de cerdo", tipo: "carne", descripcion: "Salsa de vino tinto con chocolate negro, parmentier y col asada.", alergenos: ["sulfitos", "lacteos"], precio: 15.5 },
+        { nombre: "Pechuga de pollo", descripcion: "Salsa de setas, arroz salvaje y bimi.", alergenos: ["lacteos"], precio: 11.5 }
       ]
     },
     {
@@ -80,67 +87,88 @@ const MENU = {
       titulo: "Cremas",
       nota: "Calientes, para entrar en calor.",
       items: [
-        { nombre: "Crema de calabaza asada", descripcion: "Cremosa, 100 % vegetal y con sabor a calabaza asada.", precio: 5.5 },
-        { nombre: "Crema de coliflor tostada", descripcion: "Suave y sedosa con un punto tostado.", precio: 6.0 }
+        { nombre: "Crema de calabaza asada", tipo: "vegetariano", descripcion: "Cremosa, 100% vegetal y con sabor a calabaza asada.", alergenos: ["lacteos"], precio: 6.0 },
+        { nombre: "Crema de coliflor tostada", tipo: "vegetariano", descripcion: "Suave y sedosa con un punto tostado.", alergenos: ["lacteos"], precio: 6.0 },
+        { nombre: "Sopa de Miso", tipo: "vegetariano", descripcion: "Huevo a baja temperatura, tofu, col y sésamo", alergenos: ["huevos", "sulfitos", "sesamo", "soja"], precio: 6.5 }
       ]
     },
     {
       id: "quiches",
       titulo: "Quiches",
-      nota: "Precio por porción.",
+      nota: "Porciones individuales completamente artesanales. artesanas.\nUnidades familiares por encargo.",
       items: [
-        { nombre: "Pato, cebolla caramelizada y calabaza", alergenos: ["gluten", "huevos", "lacteos"], tipo: "carne", descripcion: "Pato confitado, cebolla caramelizada y calabaza.", precio: 6.5 },
-        { nombre: "Col, queso azul y nueces", alergenos: ["gluten", "huevos", "lacteos", "frutos_cascara"], descripcion: "Col, queso azul y nueces.", precio: 6.0 },
-        { nombre: "Puerro y queso Idiazabal DOP", alergenos: ["gluten", "huevos", "lacteos"], descripcion: "Puerro y queso Idiazabal DOP.", precio: 7.0 },
-        { nombre: "Beicon, trufa y cebolla caramelizada", alergenos: ["gluten", "huevos", "lacteos"], tipo: "carne", descripcion: "Beicon, trufa y cebolla caramelizada.", precio: 6.5 },
-        { nombre: "Clásica de bacon y queso", alergenos: ["gluten", "huevos", "lacteos"], tipo: "carne", descripcion: "Bacon y queso fundente.", precio: 5.8 },
-        { nombre: "Vegana de calabaza, piquillo, tofu y nueces", alergenos: ["gluten", "soja", "frutos_cascara"], descripcion: "Calabaza asada, piquillo, tofu ahumado y nueces.", precio: 6.5, tags: ["vegana"] }
+        { nombre: "Pato confitado y calabaza", descripcion: "Pato confitado, queso Emmental, cebolla caramelizada y calabaza.", alergenos: ["gluten", "huevos", "lacteos"], precio: 5.5 },
+        { nombre: "Col, queso azul y nueces", descripcion: "Col, queso azul, queso Emmental y nueces.", alergenos: ["gluten", "huevos", "lacteos", "frutos_cascara"], precio: 5.5 },
+        { nombre: "Puerro y queso Idiazabal DOP", descripcion: "Puerro y queso Idiazabal DOP.", alergenos: ["gluten", "huevos", "lacteos"], precio: 5.5 },
+        { nombre: "Beicon, trufa y cebolla caramelizada", descripcion: "Beicon, trufa, queso Emmental y cebolla caramelizada.", alergenos: ["gluten", "huevos", "lacteos"], precio: 5.5 },
+        { nombre: "Pollo, queso de cabra y miel", descripcion: "Bacon y rulo de queso de cabra.", alergenos: ["gluten", "huevos", "lacteos"], precio: 5.5 },
+        { nombre: "Tofu, calabaza y nueces", tipo: "vegetariano", descripcion: "Calavaza asada, piquillo, tofu ahumado y nueces.", alergenos: ["gluten", "huevos", "lacteos", "soja", "frutos_cascara"], precio: 5.5 }
       ]
     },
     {
       id: "bocadillos",
       titulo: "Bocadillos",
-      nota: "En pan de masa madre.",
+      nota: "Preparados al momento.",
       items: [
-        { nombre: "Pato confitado deshilachado", alergenos: ["gluten", "sulfitos"], tipo: "carne", descripcion: "Cebolla morada encurtida y eneldo.", precio: 11.0 },
-        { nombre: "Pollo a baja temperatura", alergenos: ["gluten", "lacteos", "mostaza", "frutos_cascara"], tipo: "carne", descripcion: "Manzana, salsa de mostaza de Dijon con miel y crema de queso, fruto seco y mezclum.", precio: 10.5 },
-        { nombre: "Heura", alergenos: ["gluten", "soja", "sulfitos"], descripcion: "Crema de piquillo y calabaza asada, cebolla morada encurtida y rúcula.", precio: 11.5, tags: ["vegana"] },
-        { nombre: "Carrillera a baja temperatura (caliente)", alergenos: ["gluten", "sulfitos"], tipo: "carne", descripcion: "Salsa brava y rúcula.", precio: 11.5 }
+        { nombre: "Pato deshilachado", descripcion: "Cebolla morada encurtida, rúcula y eneldo.", alergenos: ["gluten"], precio: 11.0 },
+        { nombre: "Pollo a baja temperatura", descripcion: "Manzana, salsa de mostaza de Dijon con miel y crema de queso, almendras y rúcula.", alergenos: ["gluten", "mostaza", "lacteos", "frutos_cascara", "sulfitos"], precio: 10.5 },
+        { nombre: "Heura", tipo: "vegetariano", descripcion: "Crema de piquillo, calabaza asada, cebolla morada encurtida y rúcula.", alergenos: ["gluten", "soja", "sulfitos"], precio: 11.5 },
+        { nombre: "Ternera a baja temperatura", descripcion: "Salsa brava y rúcula.", alergenos: ["gluten", "sulfitos", "frutos_cascara"], precio: 11.5 }
       ]
     },
     {
       id: "postres",
-      titulo: "Postres y café",
-      nota: "Café de filtro de Colombia o Kenia.",
+      titulo: "Postres",
+      nota: "Cocinados con mucho mimo.",
       items: [
-        { nombre: "Mousse de chocolate blanco y haba tonka", alergenos: ["huevos", "lacteos"], descripcion: "Suave y aromática.", precio: 5.5 },
-        { nombre: "Cookies de chocolate y avellanas", alergenos: ["gluten", "huevos", "lacteos", "frutos_cascara"], descripcion: "Con trozos de chocolate y avellanas.", precio: 4.0 },
-        { nombre: "Coulant de chocolate", alergenos: ["gluten", "huevos", "lacteos"], descripcion: "Bizcocho de chocolate con interior fundente.", precio: 6.5 },
-        { nombre: "Crema / natilla de castaña", alergenos: ["huevos", "lacteos"], descripcion: "Elaborada con castaña.", precio: 6.0 },
-        { nombre: "Café de filtro — Colombia / Kenia", descripcion: "Preparado en filtro (Colombia 2,80 € · Kenia 3,00 €).", precioTexto: "2,80 € / 3,00 €" }
+        { nombre: "Mousse de chocolate negro", descripcion: "Mousse de huevo casera.", alergenos: ["huevos", "lacteos"], precio: 4.5 },
+        { nombre: "Cookie de chocolate y avellanas", descripcion: "Cookies americanas con trozos de chocolate y avellanas.", alergenos: ["gluten", "huevos", "lacteos", "frutos_cascara"], precio: 4.0 },
+        { nombre: "Coultant de queso manchego y frutos rojos", descripcion: "Bizcocho de queso con interior fundente y coulis de frutos rojos.", alergenos: ["gluten", "huevos", "lacteos"], precio: 4.5 },
+        { nombre: "Natillas de castana", descripcion: "Natillas caseras de castaña.", alergenos: ["huevos", "lacteos", "frutos_cascara"], precio: 4.0 }
       ]
     },
     {
       id: "crepes",
       titulo: "Crepes",
-      nota: "Solo por la tarde · de trigo sarraceno, dulces y saladas.",
+      nota: "Solo por la tarde - de trigo sarraceno, dulces y saladas.",
       items: [
-        { nombre: "Crepe dulce con 2 toppings a elegir", alergenos: ["huevos", "lacteos", "frutos_cascara", "cacahuetes"], descripcion: "Elige dos entre crema de chocolate, caramelo, praliné de pistacho, praliné/crema de avellana, sirope de arce, mermelada, castañas, crema de cacahuete, nueces, almendras tostadas, plátano, fresas o manzana/pera.", precio: 5.5 },
-        { nombre: "Queso Idiazabal DOP, manzana laminada y nueces tostadas", alergenos: ["huevos", "lacteos", "frutos_cascara"], precio: 6.5 },
-        { nombre: "Pollo a baja temperatura con crema de queso trufada", alergenos: ["huevos", "lacteos"], tipo: "carne", precio: 7.0 },
-        { nombre: "Calabaza asada, queso de cabra, miel y almendras tostadas", alergenos: ["huevos", "lacteos", "frutos_cascara"], precio: 6.5 }
+        {
+          nombre: "Crepe dulce con topping a elegir",
+          opciones: {
+            texto: "A elegir entre:",
+            lista: ["crema de chocolate", "sirope de arce", "mermelada de frutos rojos", "castañas", "crema de cacahuete y miel", "nueces", "almendras tostadas", "plátano", "fresas", "manzana", "azucar y limón", "crema de lottus", "dulce de leche"]
+          },
+          alergenos: ["gluten", "huevos", "lacteos", "frutos_cascara", "cacahuetes"],
+          precio: 5.5
+        },
+        { nombre: "Queso Idiazabal DOP, manzana y nueces tostadas", descripcion: "Queso Idiazabal DOP, manzana laminada y nueces.", alergenos: ["gluten", "huevos", "lacteos", "frutos_cascara"], precio: 7.5 },
+        { nombre: "Pollo a baja temperatura con crema de queso trufada", descripcion: "Pollo, queso crema y trufa.", alergenos: ["gluten", "huevos", "frutos_cascara"], precio: 7.0 },
+        { nombre: "Calabaza asada, queso de cabra, miel y almendras", descripcion: "Calabaza asada, queso de cabra, miel y almendras", alergenos: ["gluten", "huevos", "sulfitos", "frutos_cascara"], precio: 7.5 }
+      ]
+    },
+    {
+      id: "cafe",
+      titulo: "Cafe",
+      nota: "Café de especialidad tostado en Km 0.",
+      intro: {
+        texto: "Servidos con o sin leche de:",
+        lista: ["Vaca", "Sin lactosa", "Avena", "Arroz y avellanas"]
+      },
+      items: [
+        { nombre: "Cafe de filtro - Honduras", descripcion: "Con o sin leche.", precioTexto: "1,80 € / 2,50 € / 3,00 €" },
+        { nombre: "Cafe del Mes - Colombia / Kenia", descripcion: "Con o sin leche.", precioTexto: "2,00 € / 2,70 € / 3,20 €" }
       ]
     },
     {
       id: "bebidas",
       titulo: "Bebidas",
-      nota: "Para tomar aquí o llevarte a casa.",
+      nota: "Para ti o compartir.",
       items: [
-        { nombre: "Vino tinto / Vino blanco", alergenos: ["sulfitos"], descripcion: "Botellita individual (187,5 ml).", precio: 3.8 },
-        { nombre: "Cerveza clásica o especial / Cerveza tostada o 0,0", alergenos: ["gluten"], descripcion: "Servicio en mesa o para llevar.", precioTexto: "2,50 € / 2,70 €" },
-        { nombre: "Refrescos / Agua mineral", descripcion: "Refresco 2,20 € · Agua 1,80 €.", precioTexto: "2,20 € / 1,80 €" },
-        { nombre: "Cervezas con alcohol para llevar (3 opciones)", alergenos: ["gluten"], descripcion: "Tostada/artesana (3,20 €) · Rubia/IPA (3,40 €) · Abadía/reserva (4,20 €).", precioTexto: "3,20 € – 4,20 €" },
-        { nombre: "Vinos de 750 ml para llevar (3 opciones)", alergenos: ["sulfitos"], descripcion: "Tinto crianza (13,50 €) · Blanco/txakoli (13,00 €) · Espumoso/cava o rosado (14,50 €).", precioTexto: "13,00 € – 14,50 €" }
+        { nombre: "Refrescos / Agua mineral", descripcion: "Refresco 2,40 € - Agua 1,80 €.", precioTexto: "2,40 € / 1,80 €" },
+        { nombre: "Bebida energetica", descripcion: "Red Bull te da aaalas.", precio: 3.0 },
+        { nombre: "Cerveza clasica / Cerveza tostada o 0.0", descripcion: "Pregunta en barra.", alergenos: ["gluten"], precio: 2.5 },
+        { nombre: "Vino tinto y blanco botella individual", descripcion: "Botellita individual 25 cl.", alergenos: ["sulfitos"], precio: 3.8 },
+        { nombre: "Botella a compartir", descripcion: "Botella 75 cl.", alergenos: ["sulfitos"], precioTexto: "a consultar €" }
       ]
     }
   ]

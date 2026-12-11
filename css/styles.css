@@ -281,6 +281,9 @@ body {
   margin: 0 0 1.1rem;
   font-size: 0.9rem;
   color: var(--naranja);
+  /* respeta los saltos de línea (
+) de menu.js */
+  white-space: pre-line;
 }
 
 /* Plato: nombre (Playwrite ES) y precio (Çizgili) sobre pauta de cuaderno.
@@ -324,7 +327,11 @@ body {
 
 .plato__precio {
   flex: none;
-  white-space: nowrap;
+  /* un precio solo nunca se parte (app.js une número y € con un espacio
+     fijo); los precios múltiples ("1,80 € / 2,50 € / 3,00 €") pueden
+     partirse por las barras si no caben, para dejar sitio al nombre */
+  max-width: 55%;
+  text-align: right;
 }
 
 /* El precio va siempre a la derecha, con su espacio reservado, y centrado
@@ -356,6 +363,44 @@ body {
   margin: 0.35rem 0 0 0.6rem;
   font-size: 0.95rem;
   line-height: 1.4;
+}
+
+/* Listas dentro de la carta: leches del café (bajo el título de la sección)
+   y toppings de la crepe dulce (bajo el nombre del plato). Mismo azul y
+   letra que las descripciones; columnas que se recolocan solas según el
+   ancho: 2 en móvil, 3 o más en pantallas anchas. */
+.seccion__intro,
+.plato__opciones {
+  margin: 0.35rem 0 0 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.seccion__intro {
+  margin-bottom: 1.1rem;
+}
+
+.seccion__intro-texto,
+.plato__opciones-texto {
+  margin: 0;
+}
+
+.seccion__intro-lista,
+.plato__opciones-lista {
+  display: grid;
+  gap: 0.1rem 1.25rem;
+  margin: 0.2rem 0 0;
+  padding: 0 0 0 1.25rem;
+  list-style: none;
+  color: var(--tinta);
+}
+
+.seccion__intro-lista {
+  grid-template-columns: repeat(2, max-content);
+}
+
+.plato__opciones-lista {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
 }
 
 .plato__extras {
